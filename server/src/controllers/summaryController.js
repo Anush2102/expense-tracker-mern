@@ -1,4 +1,5 @@
 const Expense = require('../models/Expense');
+const Budget = require('../models/Budget');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 
@@ -30,11 +31,26 @@ exports.getSummary = asyncHandler(async (req, res) => {
 
   const [summary] = await Expense.aggregate(pipeline);
 
+  const categories = summary
+    ? summary.categories.sort((a, b) => b.total - a.total)
+    : [];
+
+  // Compare each category's spending with the user's budget for it
+  const budgets = await Budget.find({ user: req.user._id });
+  const budgetStatus = budgets.map((b) => {
+    const spent = categories.find((c) => c.category === b.category)?.total || 0;
+    return {
+      category: b.category,
+      limit: b.monthlyLimit,
+      spent,
+      exceeded: spent > b.monthlyLimit,
+    };
+  });
+
   res.json({
     month,
     totalSpent: summary ? summary.total : 0,
-    categories: summary
-      ? summary.categories.sort((a, b) => b.total - a.total)
-      : [],
+    categories,
+    budgetStatus,
   });
 });

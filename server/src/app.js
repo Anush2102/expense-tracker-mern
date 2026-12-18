@@ -18,6 +18,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/expenses', require('./routes/expenseRoutes'));
 app.use('/api/summary', require('./routes/summaryRoutes'));
+app.use('/api/budgets', require('./routes/budgetRoutes'));
 
 
 app.use(notFound);
