@@ -29,26 +29,44 @@ export default function AuthPage({ mode }) {
   };
 
   return (
-    <div className="auth-card card">
-      <h2>{isLogin ? 'Login' : 'Create account'}</h2>
-      {error && <p className="error">{error}</p>}
-      <form onSubmit={handleSubmit}>
-        {!isLogin && (
-          <input name="name" placeholder="Name" value={form.name} onChange={handleChange} required />
-        )}
-        <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} required />
-        <input name="password" type="password" placeholder="Password (min 8 characters)" value={form.password} onChange={handleChange} required />
-        <button className="btn" disabled={submitting}>
-          {submitting ? 'Please wait...' : isLogin ? 'Login' : 'Register'}
-        </button>
-      </form>
-      <p className="muted">
-        {isLogin ? (
-          <>No account? <Link to="/register">Register</Link></>
-        ) : (
-          <>Already registered? <Link to="/login">Login</Link></>
-        )}
-      </p>
+    <div className="auth-page">
+      <div className="card auth-card">
+        <div className="brand">
+          <span className="logo">₹</span>
+          Expense Tracker
+        </div>
+        <h2>{isLogin ? 'Welcome back' : 'Create your account'}</h2>
+        <p className="sub">
+          {isLogin ? 'Log in to track your spending.' : 'Start tracking your expenses in minutes.'}
+        </p>
+        {error && <p className="error">{error}</p>}
+        <form onSubmit={handleSubmit}>
+          {!isLogin && (
+            <div className="field">
+              <label>Name</label>
+              <input name="name" placeholder="Your name" value={form.name} onChange={handleChange} required />
+            </div>
+          )}
+          <div className="field">
+            <label>Email</label>
+            <input name="email" type="email" placeholder="you@example.com" value={form.email} onChange={handleChange} required />
+          </div>
+          <div className="field">
+            <label>Password</label>
+            <input name="password" type="password" placeholder="At least 8 characters" value={form.password} onChange={handleChange} required />
+          </div>
+          <button className="btn" disabled={submitting}>
+            {submitting ? 'Please wait...' : isLogin ? 'Login' : 'Register'}
+          </button>
+        </form>
+        <p className="switch muted">
+          {isLogin ? (
+            <>New here? <Link to="/register">Create an account</Link></>
+          ) : (
+            <>Already registered? <Link to="/login">Login</Link></>
+          )}
+        </p>
+      </div>
     </div>
   );
 }

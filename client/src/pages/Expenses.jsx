@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../services/api';
-import { CATEGORIES } from '../constants';
+import { CATEGORIES, CATEGORY_META, formatINR } from '../constants';
 
 const emptyForm = { amount: '', category: 'Food', date: '', note: '' };
 
@@ -55,6 +55,7 @@ export default function Expenses() {
       date: exp.date.slice(0, 10),
       note: exp.note || '',
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDelete = async (id) => {
@@ -72,68 +73,120 @@ export default function Expenses() {
     setFilters({ ...filters, [e.target.name]: e.target.value });
   };
 
+  const clearFilters = () => {
+    setPage(1);
+    setFilters({ category: '', from: '', to: '' });
+  };
+
   return (
     <div>
-      <h2>Expenses</h2>
+      <div className="page-header">
+        <div>
+          <h1>Expenses</h1>
+          <p className="muted">Add, edit and filter your spending</p>
+        </div>
+      </div>
+
       {error && <p className="error">{error}</p>}
 
-      <form className="card row" onSubmit={handleSubmit}>
-        <input type="number" step="0.01" min="0.01" placeholder="Amount" value={form.amount}
-          onChange={(e) => setForm({ ...form, amount: e.target.value })} required />
-        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-        <input placeholder="Note (optional)" maxLength={200} value={form.note}
-          onChange={(e) => setForm({ ...form, note: e.target.value })} />
-        <button className="btn">{editingId ? 'Update' : 'Add'}</button>
-        {editingId && (
-          <button type="button" className="btn btn-secondary"
-            onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel</button>
-        )}
+      <form className="card" onSubmit={handleSubmit}>
+        <h3>{editingId ? 'Edit expense' : 'Add expense'}</h3>
+        <div className="row">
+          <div className="field">
+            <label>Amount (₹)</label>
+            <input type="number" step="0.01" min="0.01" placeholder="0.00" value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })} required />
+          </div>
+          <div className="field">
+            <label>Category</label>
+            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_META[c].emoji} {c}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>Date</label>
+            <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          </div>
+          <div className="field" style={{ flex: 2 }}>
+            <label>Note</label>
+            <input placeholder="Optional" maxLength={200} value={form.note}
+              onChange={(e) => setForm({ ...form, note: e.target.value })} />
+          </div>
+        </div>
+        <div className="row" style={{ marginTop: '1rem' }}>
+          <button className="btn">{editingId ? 'Update expense' : 'Add expense'}</button>
+          {editingId && (
+            <button type="button" className="btn btn-secondary"
+              onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel</button>
+          )}
+        </div>
       </form>
 
-      <div className="card row">
-        <select name="category" value={filters.category} onChange={setFilter}>
-          <option value="">All categories</option>
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <input type="date" name="from" value={filters.from} onChange={setFilter} />
-        <input type="date" name="to" value={filters.to} onChange={setFilter} />
+      <div className="card">
+        <div className="row">
+          <div className="field">
+            <label>Category</label>
+            <select name="category" value={filters.category} onChange={setFilter}>
+              <option value="">All categories</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>From</label>
+            <input type="date" name="from" value={filters.from} onChange={setFilter} />
+          </div>
+          <div className="field">
+            <label>To</label>
+            <input type="date" name="to" value={filters.to} onChange={setFilter} />
+          </div>
+          <button className="btn btn-secondary" style={{ alignSelf: 'flex-end' }} onClick={clearFilters} type="button">
+            Clear
+          </button>
+        </div>
       </div>
 
       {loading ? (
-        <p className="center">Loading...</p>
+        <div className="spinner" />
       ) : expenses.length === 0 ? (
-        <p className="center muted">No expenses found.</p>
+        <div className="card empty">
+          <div className="big">🧾</div>
+          No expenses found.
+        </div>
       ) : (
-        <div className="table-wrap">
+        <div className="card table-wrap">
           <table>
             <thead>
-              <tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr>
+              <tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr>
             </thead>
             <tbody>
-              {expenses.map((e) => (
-                <tr key={e._id}>
-                  <td>{new Date(e.date).toLocaleDateString()}</td>
-                  <td>{e.category}</td>
-                  <td>₹{e.amount}</td>
-                  <td>{e.note}</td>
-                  <td>
-                    <button className="btn btn-secondary" onClick={() => handleEdit(e)}>Edit</button>{' '}
-                    <button className="btn btn-danger" onClick={() => handleDelete(e._id)}>Delete</button>
-                  </td>
-                </tr>
-              ))}
+              {expenses.map((e) => {
+                const meta = CATEGORY_META[e.category];
+                return (
+                  <tr key={e._id}>
+                    <td>{new Date(e.date).toLocaleDateString()}</td>
+                    <td>
+                      <span className="badge" style={{ background: `${meta.color}1a`, color: meta.color }}>
+                        {meta.emoji} {e.category}
+                      </span>
+                    </td>
+                    <td className="muted">{e.note || '—'}</td>
+                    <td className="amount">{formatINR(e.amount)}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <button className="btn btn-secondary btn-sm" onClick={() => handleEdit(e)}>Edit</button>{' '}
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(e._id)}>Delete</button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
 
-      <div className="row center">
-        <button className="btn btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Prev</button>
-        <span>Page {page} of {pages}</span>
-        <button className="btn btn-secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+      <div className="pagination">
+        <button className="btn btn-secondary btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Prev</button>
+        <span className="muted">Page {page} of {pages}</span>
+        <button className="btn btn-secondary btn-sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next →</button>
       </div>
     </div>
   );

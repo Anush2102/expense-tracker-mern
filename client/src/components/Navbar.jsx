@@ -12,15 +12,19 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <strong>Expense Tracker</strong>
+      <div className="brand">
+        <span className="logo">₹</span>
+        Expense Tracker
+      </div>
       <div className="nav-links">
-        <NavLink to="/">Dashboard</NavLink>
+        <NavLink to="/" end>Dashboard</NavLink>
         <NavLink to="/expenses">Expenses</NavLink>
         <NavLink to="/budgets">Budgets</NavLink>
       </div>
-      <div>
-        <span className="muted">{user?.name}</span>{' '}
-        <button className="btn btn-secondary" onClick={handleLogout}>Logout</button>
+      <div className="user-box">
+        <span className="avatar">{user?.name?.[0]?.toUpperCase()}</span>
+        <span className="user-name">{user?.name}</span>
+        <button className="btn btn-secondary btn-sm" onClick={handleLogout}>Logout</button>
       </div>
     </nav>
   );
