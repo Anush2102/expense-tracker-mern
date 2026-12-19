@@ -1,0 +1,12 @@
+[33mcommit 13e53b62e48228cf5076cbcd786dafce21ab817b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Anush2102 <anushkashinde729@gmail.com>
+Date:   Fri Dec 18 18:55:45 2026 +0530
+
+    feat: add category budgets and budget status in summary
+
+ server/src/app.js                           |  1 [32m+[m
+ server/src/controllers/budgetController.js  | 28 [32m++++++++++++++++++++++++++++[m
+ server/src/controllers/summaryController.js | 22 [32m+++++++++++++++++++[m[31m---[m
+ server/src/models/Budget.js                 | 24 [32m++++++++++++++++++++++++[m
+ server/src/routes/budgetRoutes.js           | 23 [32m+++++++++++++++++++++++[m
+ 5 files changed, 95 insertions(+), 3 deletions(-)
