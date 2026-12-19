@@ -3,6 +3,7 @@ import { useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import AuthPage from './pages/AuthPage';
+import Expenses from './pages/Expenses';
 
 function Home() {
   return <h2>Logged in. Dashboard coming next.</h2>;
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/register" element={user ? <Navigate to="/" /> : <AuthPage mode="register" />} />
           <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" />} />
+          <Route path="/expenses" element={<ProtectedRoute><Expenses /></ProtectedRoute>} />
         </Routes>
       </main>
     </>
